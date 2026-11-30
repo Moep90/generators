@@ -852,7 +852,9 @@ class Workload(WorkloadCommon):
             pod_spec.shareProcessNamespace = component.get("share_process_namespace")
 
         container = []
-        container = Container(name=workload_name, container=component)
+        # The env references take the component name, as the ConfigMaps and Secrets do.
+        container = Container(name=name, container=component)
+        container.root.name = workload_name
         additional_containers = []
         additional_containers = [
             Container(name=name, container=component)

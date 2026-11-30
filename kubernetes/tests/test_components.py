@@ -261,6 +261,18 @@ def test_workload_name_derived_objects():  # K8S-28
     out = chainsaw({"web": component(workload_name="node-agent")})
     assert out["demo/web-assert"]["metadata"]["name"] == "web"
     assert out["demo/web-assert"]["spec"]["try"][0]["assert"]["resource"]["metadata"]["name"] == "node-agent"
+    # References without a name point at the ConfigMaps and Secrets, which keep the component name.
+    comp = component(workload_name="node-agent",
+                     secrets={"a": {"string_data": {"A": {"value": "1"}}}, "b": {"string_data": {"B": {"value": "2"}}}},
+                     config_maps={"c": {"data": {"C": {"value": "3"}}}},
+                     env={"B": {"secretKeyRef": {"key": "B"}}, "C": {"configMapKeyRef": {"key": "C"}}},
+                     env_from={"c": [{"configMapRef": {}}]})
+    [main] = Workload(name="web", component=comp).root.spec.template.spec.containers.to_list()
+    assert main["name"] == "node-agent"
+    env = {e["name"]: e["valueFrom"] for e in main["env"]}
+    assert env["B"]["secretKeyRef"]["name"] == "web-b"
+    assert env["C"]["configMapKeyRef"]["name"] == "web"
+    assert main["envFrom"] == [{"configMapRef": {"name": "web"}}]
 
 
 def test_no_workload_name_renders_as_before():  # K8S-28
