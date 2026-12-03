@@ -534,7 +534,7 @@ field as not mappable. `optional` is a field of `configMapRef` and
   ConfigMap or Secret keeps its hashed name next to the flag.
 
   - Test: `kubernetes/tests/test_components.py::test_env_from_optional`; fixture target `complete`; `manual:` Kapitan 0.36.3 compiles fixture targets `minimal` and `complete` without `optional` to the same output as 1.16.0
-  - Since: tbd
+  - Since: #256
 
 ## RBAC for one workload
 
